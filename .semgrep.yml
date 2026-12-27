@@ -1,0 +1,8 @@
+rules:
+  - id: detect-dangerous-child-process-exec
+    message: Dangerous use of child_process.exec() can cause command injection.
+    severity: ERROR
+    languages:
+      - javascript
+    patterns:
+      - pattern: exec($COMMAND)
