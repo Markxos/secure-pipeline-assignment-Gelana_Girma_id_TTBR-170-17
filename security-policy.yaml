@@ -1,0 +1,31 @@
+
+# Security Policy - Part 3
+# Project: Secure CI/CD Pipeline
+
+policy:
+  name: Vulnerability Security Gates
+  scanner: Trivy
+
+  hard_gate:
+    severity:
+      - CRITICAL
+    action: fail
+    description: >
+      Critical vulnerabilities must block the security pipeline
+      and prevent the pull request from passing.
+
+  soft_gate:
+    severity:
+      - MEDIUM
+      - LOW
+    action: warn
+    description: >
+      Medium and low vulnerabilities must be reported
+      but must not fail the pipeline.
+
+  exceptions:
+    - id: CVE-2021-23337
+      action: ignore
+      reason: Temporary exception for demonstration.
+      expires: "2027-01-26"
+      review_required: true

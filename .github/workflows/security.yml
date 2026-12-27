@@ -34,26 +34,61 @@ jobs:
         uses: returntocorp/semgrep-action@v1
         with:
           config: p/security-audit
+
       - name: Run Custom Semgrep Rule
         run: |
           python -m pip install semgrep
           semgrep scan --config .semgrep.yml --error app.js
 
-  trivy:
-    name: Trivy SCA Scan
+  trivy-hard-gate:
+    name: Trivy Hard Gate - CRITICAL
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Run Trivy filesystem scan
+      - name: Run CRITICAL vulnerability scan
         uses: aquasecurity/trivy-action@v0.36.0
+        env:
+          TRIVY_IGNOREFILE: .trivyignore
         with:
           scan-type: fs
           scan-ref: .
-          severity: HIGH,CRITICAL
+          severity: CRITICAL
+          ignore-unfixed: true
           exit-code: '1'
+          format: table
+
+  trivy-soft-gate:
+    name: Trivy Soft Gate - MEDIUM and LOW
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run MEDIUM and LOW vulnerability scan
+        uses: aquasecurity/trivy-action@v0.36.0
+        env:
+          TRIVY_IGNOREFILE: .trivyignore
+        with:
+          scan-type: fs
+          scan-ref: .
+          severity: MEDIUM,LOW
+          ignore-unfixed: true
+          exit-code: '0'
+          format: json
+          output: trivy-soft-report.json
+
+      - name: Upload Trivy soft-gate report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-soft-gate-report
+          path: trivy-soft-report.json
+          if-no-files-found: warn
+          retention-days: 30
 
   checkov:
     name: Checkov IaC Scan
