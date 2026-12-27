@@ -1,8 +1,4 @@
-
-// Intentionally insecure code for Semgrep testing
-const { exec } = require("child_process");
-
+// Safe example: display user input without executing it
 const userInput = process.argv[2];
 
-// Dangerous: executing user-controlled input as a system command
-exec(userInput);
+console.log("User input:", userInput);
